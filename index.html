@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Məqalə Platforması</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .status.online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .articles-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .article-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .article-item:hover {
+            transform: translateX(5px);
+        }
+
+        .article-item h3 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .article-item p {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .empty-state svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .refresh-btn {
+            background: #28a745;
+            margin-top: 15px;
+        }
+
+        .refresh-btn:hover {
+            background: #218838;
+        }
+
+        footer {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📚 Məqalə Platforması</h1>
+            <p>REST API ilə bağlı sadə məqalə uygulaması</p>
+            <div class="status" id="status">
+                <span class="spinner"></span>
+                Yoxlanılır...
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Create Article Form -->
+            <div class="card">
+                <h2>➕ Yeni Məqalə Yarat</h2>
+                <div id="createMessage"></div>
+                <form id="createForm">
+                    <div class="form-group">
+                        <label for="title">Başlıq *</label>
+                        <input 
+                            type="text" 
+                            id="title" 
+                            placeholder="Məqalənin başlığını daxil et (3-100 simvol)"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="content">Məzmun *</label>
+                        <textarea 
+                            id="content" 
+                            placeholder="Məqalənin məzmununu daxil et (minimum 10 simvol)"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="author">Müəllif *</label>
+                        <input 
+                            type="text" 
+                            id="author" 
+                            placeholder="Müəllifin adını daxil et"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit">Məqalə Yarat</button>
+                </form>
+            </div>
+
+            <!-- Articles List -->
+            <div class="card">
+                <h2>📖 Məqalələr</h2>
+                <div id="articlesMessage"></div>
+                <div class="articles-list" id="articlesList">
+                    <div class="loading">
+                        <span class="spinner"></span>
+                        Məqalələr yüklənir...
+                    </div>
+                </div>
+                <button class="refresh-btn" onclick="loadArticles()">🔄 Yenilə</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>API: http://localhost:3000 | Backend: Node.js + Express</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        // Sunucu Statusunu Kontrol Et
+        async function checkServerStatus() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateStatus(true);
+                } else {
+                    updateStatus(false);
+                }
+            } catch (error) {
+                updateStatus(false);
+            }
+        }
+
+        function updateStatus(isOnline) {
+            const statusEl = document.getElementById('status');
+            if (isOnline) {
+                statusEl.className = 'status online';
+                statusEl.innerHTML = '✅ Sunucu Çalışıyor';
+            } else {
+                statusEl.className = 'status offline';
+                statusEl.innerHTML = '❌ Sunucu Offline';
+            }
+        }
+
+        // Məqalələri Yükləyin
+        async function loadArticles() {
+            const articlesList = document.getElementById('articlesList');
+            const articlesMessage = document.getElementById('articlesMessage');
+
+            articlesList.innerHTML = '<div class="loading"><span class="spinner"></span>Məqalələr yüklənir...</div>';
+            articlesMessage.innerHTML = '';
+
+            try {
+                const response = await fetch(`${API_URL}/articles`);
+                const data = await response.json();
+
+                if (data.success && data.data.length > 0) {
+                    articlesList.innerHTML = data.data.map(article => `
+                        <div class="article-item">
+                            <h3>${escapeHtml(article.title)}</h3>
+                            <p>${escapeHtml(article.content.substring(0, 100))}...</p>
+                            <div class="article-meta">
+                                <span>✍️ ${escapeHtml(article.author)}</span>
+                                <span>📅 ${new Date(article.createdAt).toLocaleDateString('az-AZ')}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else if (data.success && data.data.length === 0) {
+                    articlesList.innerHTML = '<div class="empty-state">Hələ məqalə yoxdur. Birinci məqalə yarat!</div>';
+                } else {
+                    showMessage('articlesMessage', 'Məqalələr yükləmə xətası', 'error');
+                    articlesList.innerHTML = '<div class="empty-state">Məqalələr yükləmə xətası</div>';
+                }
+            } catch (error) {
+                showMessage('articlesMessage', 'Sunucuya bağlanılamadı', 'error');
+                articlesList.innerHTML = '<div class="empty-state">Sunucuya bağlanılamadı</div>';
+            }
+        }
+
+        // Məqalə Yaratın
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            const author = document.getElementById('author').value;
+            const createMessage = document.getElementById('createMessage');
+
+            createMessage.innerHTML = '<div class="loading"><span class="spinner"></span>Məqalə yaradılır...</div>';
+
+            try {
+                const response = await fetch(`${API_URL}/articles`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ title, content, author })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('createMessage', '✅ Məqalə uğurla yaradıldı!', 'success');
+                    document.getElementById('createForm').reset();
+                    
+                    // Məqalələri yenilə
+                    setTimeout(loadArticles, 1000);
+                } else {
+                    const errors = data.details.join(', ');
+                    showMessage('createMessage', `❌ Xəta: ${errors}`, 'error');
+                }
+            } catch (error) {
+                showMessage('createMessage', '❌ Sunucuya bağlanılamadı', 'error');
+            }
+        });
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="message ${type}">${message}</div>`;
+            
+            // 5 saniyə sonra mesajı sil
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Səhifə yükləndikdə
+        document.addEventListener('DOMContentLoaded', () => {
+            checkServerStatus();
+            loadArticles();
+            
+            // Hər 10 saniyədə statusu kontrol et
+            setInterval(checkServerStatus, 10000);
+        });
+    </script>
+</body>
+</html>
